@@ -1,6 +1,6 @@
 # 🏗️ Arquitetura do Projeto (Backend)
 
-A estrutura de pacotes deste microserviço segue uma abordagem pragmática baseada em **Domain-Driven Design (DDD)** e princípios de **Arquitetura Hexagonal (Ports and Adapters)**. O objetivo principal é isolar completamente a regra de negócio das tecnologias de infraestrutura (como banco de dados H2, Spring Web e integrações externas como MinIO e ViaCEP).
+A estrutura de pacotes deste microserviço segue uma abordagem pragmática baseada em **Domain-Driven Design (DDD)** e princípios de **Arquitetura Hexagonal (Ports and Adapters)**. O objetivo principal é isolar completamente a regra de negócio das tecnologias de infraestrutura (como banco de dados PostgreSQL, Spring Web e integrações externas como MinIO e ViaCEP).
 
 ## 📁 Árvore de Diretórios
 
