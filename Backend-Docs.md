@@ -89,11 +89,18 @@ Gerenciamento do inventário automotivo:
 
 ## 6. Suíte de Testes e Cobertura
 
-O projeto conta com uma suíte de testes abrangente cobrindo 100% das linhas de código do backend (validado via plugin JaCoCo):
+O projeto conta com uma suíte de testes robusta e abrangente, cobrindo as diversas camadas da aplicação, com a métrica de cobertura analisada pelo plugin JaCoCo:
 
-* **Testes Unitários de Domínio e Serviços:** Mockam portas de saída isolando lógicas de negócio puras (ex: `DealershipServiceTest`, `VehicleServiceTest`).
-* **Testes de Integração e E2E de API (`E2EApiTest`):** Utilizam `@SpringBootTest` e `MockMvc` com banco H2 em memória para simular o ciclo completo de requisições HTTP passando pelos controllers, services, repositories e banco de dados.
-* **Testes de Adapters e Configurações:** Asseguram o comportamento correto de mappers, adaptadores de persistência JPA, cliente MinIO e tratamento de exceções.
+<img width="1680" height="1050" alt="Captura de tela de 2026-08-17 15-51-17" src="https://github.com/user-attachments/assets/39041cd4-898f-41fc-a3fb-d6aba3185bbc" />
+
+
+No geral, o projeto atingiu 100% de cobertura de instruções (0 of 2.070 missed), 100% das linhas testadas (0 of 481 missed) e 100% das classes e métodos testados através de testes focados e isolados.
+
+Testes Unitários de Domínio e Serviços: Mockam portas de saída, garantindo que a lógica de negócio (DealershipServiceTest, VehicleServiceTest, etc.) seja testada exaustivamente em todos os seus cenários (happy e unhappy paths).
+
+Testes de Integração e E2E de API (E2EApiTest): Utilizam @SpringBootTest e MockMvc com banco H2 em memória para simular fluxos reais de requisições HTTP — validando controllers, persistência JPA no banco de dados e a integração global da arquitetura.
+
+Testes de Adapters e Configurações: Verificam rigorosamente o comportamento de mappers, adaptadores de persistência, GlobalExceptionHandler, configurações (S3, CORS, etc.) e simulações do cliente MinIO e clients Feign.
 
 ## 7. Guia de Instalação e Execução (Runbook com Docker Compose)
 
