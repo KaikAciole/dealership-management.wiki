@@ -1,8 +1,12 @@
-# 🏗️ Arquitetura do Projeto (Backend)
+# Documentação Técnica do Backend - Dealership Management
 
-A estrutura de pacotes deste microserviço segue uma abordagem pragmática baseada em **Domain-Driven Design (DDD)** e princípios de **Arquitetura Hexagonal (Ports and Adapters)**. O objetivo principal é isolar completamente a regra de negócio das tecnologias de infraestrutura (como banco de dados PostgreSQL, Spring Web e integrações externas como MinIO e ViaCEP).
+Esta documentação detalha a arquitetura, as escolhas tecnológicas, os fluxos de dados, os contratos de API e a suíte de testes desenvolvidos para o backend do sistema Dealership Management (DM).
 
-## 📁 Árvore de Diretórios
+## 1. Visão Geral da Arquitetura e Estrutura de Pastas
+
+O backend foi construído sob uma abordagem pragmática baseada em **Domain-Driven Design (DDD)** e princípios de **Arquitetura Hexagonal (Ports and Adapters)**. O objetivo principal é isolar completamente a regra de negócio das tecnologias de infraestrutura (como banco de dados PostgreSQL, frameworks web e integrações externas) para garantir alta manutenibilidade e testabilidade.
+
+### Árvore de Diretórios
 
 ```text
 br.com.accenture.dealership_management
@@ -14,38 +18,113 @@ br.com.accenture.dealership_management
 ├── application            # Orquestração (Use Cases e Ports)
 │   ├── service            # Contém a lógica de orquestração principal. Implementa as portas de entrada.
 │   └── port               # Interfaces de Entrada (in) e Saída (out) que ditam os contratos
-└── domain                 # O Coração do Negócio (Totalmente Isolado, sem dependências de framework)
+└── domain                 # O Coração do Negócio (Totalmente Isolado, sem dependência de framework)
     ├── model              # Entidades de negócio (ex: Vehicle, Dealership, Address)
     ├── enums              # Enumeradores (ex: FuelType)
     └── exception          # Exceções globais de domínio (ex: DomainBusinessException)
+
 ```
 
-## Tecnologias Utilizadas
-* Java 21
-* Spring Boot
-* Hibernate / JPA
-* OpenFeign (Integrações ViaCEP e OpenCNPJ)
-* AWS SDK (MinIO)
+## 2. Stack Tecnológica
 
-## Endpoints: Concessionárias
-Responsável pela gestão das parceiras comerciais.
+| Camada | Tecnologia | Propósito |
+| --- | --- | --- |
+| **Linguagem / Runtime** | Java 21 | Plataforma de desenvolvimento moderna, segura e com suporte a recursos avançados de linguagem. |
+| **Framework Principal** | Spring Boot | Facilita a inicialização, configuração e injeção de dependências do ecossistema Spring. |
+| **Persistência** | Spring Data JPA / Hibernate | Mapeamento objeto-relacional e gerenciamento de transações com o banco de dados. |
+| **Comunicação Externa** | Spring Cloud OpenFeign | Consumo declarativo de APIs REST externas (ViaCEP e OpenCNPJ). |
+| **Object Storage** | AWS SDK v2 (para MinIO) | Armazenamento de arquivos de mídia (imagens de veículos) em nuvem de forma compatível com a API S3. |
+| **Validação** | Spring Boot Starter Validation | Validação de restrições em DTOs baseada em anotações (JSR-380). |
+| **Documentação** | SpringDoc OpenAPI (Swagger UI) | Geração automática da especificação interativa dos endpoints da API. |
+| **Banco de Dados Relacional** | PostgreSQL (Produção) / H2 (Testes) | Persistência transacional e integridade referencial relacional. |
+| **Testes** | JUnit 5, Mockito & Spring MockMvc | Suíte robusta de testes unitários, de integração e comportamentais de ponta a ponta na API. |
 
-| Método | Endpoint | Funcionalidade |
-|---|---|---|
-| GET | `/api/v1/dealerships` | Retorna lista paginada de concessionárias |
-| GET | `/api/v1/dealerships/{id}` | Retorna detalhes de uma concessionária específica |
-| POST | `/api/v1/dealerships` | Cria uma nova concessionária |
-| PUT | `/api/v1/dealerships/{id}` | Atualiza uma concessionária existente |
-| PATCH | `/api/v1/dealerships/{id}/status` | Altera o status de atividade (isActive) |
-| GET | `/api/v1/dealerships/{id}/vehicles`| Lista os veículos associados à unidade |
+## 3. Decisões Técnicas e Resiliência
 
-## Endpoints: Veículos
-Responsável pela manutenção do inventário.
+* **Isolamento de Domínio:** O pacote `domain` não possui nenhuma dependência do Spring Framework ou de bibliotecas de infraestrutura, garantindo que as regras de negócio puras possam ser testadas de forma isolada.
+* **Resiliência no Armazenamento de Imagens:** O fluxo de upload de imagens via MinIO foi desenhado como uma etapa não bloqueante. Caso o storage apresente instabilidade, o cadastro ou edição do veículo é concluído com sucesso e a interface informa que apenas a imagem falhou, preservando a operação principal.
+* **Enriquecimento Automático de Dados:** Utilização de clientes OpenFeign para buscar dados automaticamente em bases externas no momento do cadastro (como o preenchimento de endereços via CEP e validação/metadados de empresas via CNPJ).
+* **Tratamento Global de Erros:** Um `GlobalExceptionHandler` centraliza a interceptação de exceções, convertendo erros de domínio e validações em respostas HTTP padronizadas com mensagens claras e rastreabilidade via logs.
 
-| Método | Endpoint | Funcionalidade |
-|---|---|---|
-| GET | `/api/v1/vehicles` | Retorna lista paginada de veículos |
-| POST | `/api/v1/vehicles` | Cria um novo veículo |
-| PUT | `/api/v1/vehicles/{id}` | Atualiza dados de um veículo |
-| PATCH | `/api/v1/vehicles/{id}/image` | Upload multipart/form-data da imagem |
-| GET | `/api/v1/vehicles/search` | Busca paginada por marca, cor ou ano |
+## 4. Domínios de Negócio e Funcionalidades
+
+### 4.1. Concessionárias (Dealerships)
+
+Gerenciamento completo das unidades parceiras comerciais:
+
+* **Validação de CNPJ e Duplicidade:** O sistema impede o cadastro de concessionárias com CNPJs duplicados.
+* **Consulta Automática ViaCEP:** Integração para autocompletar endereços logísticos.
+* **Controle de Atividade (isActive):** Capacidade de ativar ou desativar o status operacional da concessionária.
+* **Proteção de Exclusão:** Regra de negócio que impede a exclusão de concessionárias que possuam veículos vinculados em seu estoque.
+
+### 4.2. Veículos (Vehicles)
+
+Gerenciamento do inventário automotivo:
+
+* **Vinculação Obrigatória:** Todo veículo deve estar associado a uma concessionária válida e existente.
+* **Tipos de Combustível e Atributos:** Suporte a diferentes especificações técnicas (marca, modelo, ano de fabricação, cor externa, chassi validado, preço e tipo de combustível).
+* **Upload de Imagens:** Suporte a requisições `multipart/form-data` para associação de fotos ao registro do veículo.
+
+## 5. Contratos de API (Endpoints)
+
+### Concessionárias (`/api/v1/dealerships`)
+
+* `GET /api/v1/dealerships`: Retorna uma lista paginada de concessionárias.
+* `GET /api/v1/dealerships/{id}`: Retorna os detalhes de uma concessionária específica.
+* `POST /api/v1/dealerships`: Cria uma nova concessionária (com validação de CEP/CNPJ).
+* `PUT /api/v1/dealerships/{id}`: Atualiza os dados de uma concessionária existente.
+* `PATCH /api/v1/dealerships/{id}/status`: Altera o status de atividade (`isActive`).
+* `DELETE /api/v1/dealerships/{id}`: Exclui uma concessionária (validando se há veículos vinculados).
+* `GET /api/v1/dealerships/{id}/vehicles`: Lista os veículos associados a uma concessionária específica.
+
+### Veículos (`/api/v1/vehicles`)
+
+* `GET /api/v1/vehicles`: Retorna uma lista paginada de todos os veículos.
+* `GET /api/v1/vehicles/{id}`: Retorna os detalhes de um veículo específico.
+* `POST /api/v1/vehicles`: Cria um novo veículo vinculado a uma concessionária.
+* `PUT /api/v1/vehicles/{id}`: Atualiza os dados de um veículo existente.
+* `PATCH /api/v1/vehicles/{id}/image`: Realiza o upload de uma imagem do veículo (`multipart/form-data`).
+* `DELETE /api/v1/vehicles/{id}`: Exclui um registro de veículo.
+* `GET /api/v1/vehicles/search`: Realiza busca filtrada e paginada por marca, cor ou ano de fabricação.
+
+## 6. Suíte de Testes e Cobertura
+
+O projeto conta com uma suíte de testes abrangente cobrindo 100% das linhas de código do backend (validado via plugin JaCoCo):
+
+* **Testes Unitários de Domínio e Serviços:** Mockam portas de saída isolando lógicas de negócio puras (ex: `DealershipServiceTest`, `VehicleServiceTest`).
+* **Testes de Integração e E2E de API (`E2EApiTest`):** Utilizam `@SpringBootTest` e `MockMvc` com banco H2 em memória para simular o ciclo completo de requisições HTTP passando pelos controllers, services, repositories e banco de dados.
+* **Testes de Adapters e Configurações:** Asseguram o comportamento correto de mappers, adaptadores de persistência JPA, cliente MinIO e tratamento de exceções.
+
+## 7. Guia de Instalação e Execução (Runbook com Docker Compose)
+
+Para rodar o ambiente completo utilizando containers isolados, utilize o Docker Compose integrado com o gerenciamento de variáveis de ambiente (`.env`).
+
+1. **Configurar as variáveis de ambiente:**
+Na raiz do repositório, utilize o arquivo `.env.example` como base para criar o seu arquivo `.env` local preenchendo as credenciais desejadas:
+```bash
+cp .env.example .env
+
+```
+
+
+2. **Subir a infraestrutura e o ambiente via Docker Compose:**
+Com o arquivo `.env` configurado, suba os serviços utilizando o profile completo:
+```bash
+docker compose --profile full up -d
+
+```
+
+
+3. **Executar a suíte de testes do Backend:**
+```bash
+cd backend/dealership-management
+./mvnw clean test
+
+```
+
+
+4. **Rodar a aplicação Backend localmente (caso queira rodar fora do container):**
+```bash
+./mvnw spring-boot:run
+
+```
