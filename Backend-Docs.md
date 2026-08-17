@@ -30,69 +30,23 @@ br.com.accenture.dealership_management
 
 | Camada | Tecnologia | Propósito |
 | --- | --- | --- |
-| **Linguagem / Runtime** | Java 21
-
- | Plataforma de desenvolvimento moderna, segura e com suporte a recursos avançados de linguagem.
-
- |
-| **Framework Principal** | Spring Boot
-
- | Facilita a inicialização, configuração e injeção de dependências do ecossistema Spring.
-
- |
-| **Persistência** | Spring Data JPA / Hibernate
-
- | Mapeamento objeto-relacional e gerenciamento de transações com o banco de dados.
-
- |
-| **Comunicação Externa** | Spring Cloud OpenFeign
-
- | Consumo declarativo de APIs REST externas (ViaCEP e OpenCNPJ).
-
- |
-| **Object Storage** | AWS SDK v2 (para MinIO)
-
- | Armazenamento de arquivos de mídia (imagens de veículos) em nuvem de forma compatível com a API S3.
-
- |
-| **Containerização / Orquestração** | Docker & Docker Compose | Empacotamento de serviços em containers isolados e orquestração de infraestrutura (banco de dados e storage).
-
- |
-| **Validação** | Spring Boot Starter Validation
-
- | Validação de restrições em DTOs baseada em anotações (JSR-380).
-
- |
-| **Documentação** | SpringDoc OpenAPI (Swagger UI)
-
- | Geração automática da especificação interativa dos endpoints da API.
-
- |
-| **Banco de Dados Relacional** | PostgreSQL (Produção) / H2 (Testes)
-
- | Persistência transacional e integridade referencial relacional.
-
- |
-| **Testes** | JUnit 5, Mockito & Spring MockMvc
-
- | Suíte robusta de testes unitários, de integração e comportamentais de ponta a ponta na API.
-
- |
+| **Linguagem / Runtime** | Java 21 | Plataforma de desenvolvimento moderna, segura e com suporte a recursos avançados de linguagem. |
+| **Framework Principal** | Spring Boot | Facilita a inicialização, configuração e injeção de dependências do ecossistema Spring. |
+| **Persistência** | Spring Data JPA / Hibernate | Mapeamento objeto-relacional e gerenciamento de transações com o banco de dados. |
+| **Comunicação Externa** | Spring Cloud OpenFeign | Consumo declarativo de APIs REST externas (ViaCEP e OpenCNPJ). |
+| **Object Storage** | AWS SDK v2 (para MinIO) | Armazenamento de arquivos de mídia (imagens de veículos) em nuvem de forma compatível com a API S3. |
+| **Containerização / Orquestração** | Docker & Docker Compose | Empacotamento de serviços em containers isolados e orquestração de infraestrutura (banco de dados e storage). |
+| **Validação** | Spring Boot Starter Validation | Validação de restrições em DTOs baseada em anotações (JSR-380). |
+| **Documentação** | SpringDoc OpenAPI (Swagger UI) | Geração automática da especificação interativa dos endpoints da API. |
+| **Banco de Dados Relacional** | PostgreSQL (Produção) / H2 (Testes) | Persistência transacional e integridade referencial relacional. |
+| **Testes** | JUnit 5, Mockito & Spring MockMvc | Suíte robusta de testes unitários, de integração e comportamentais de ponta a ponta na API. |
 
 ## 3. Decisões Técnicas e Resiliência
 
 * **Isolamento de Domínio:** O pacote `domain` não possui nenhuma dependência do Spring Framework ou de bibliotecas de infraestrutura, garantindo que as regras de negócio puras possam ser testadas de forma isolada.
-
-
 * **Resiliência no Armazenamento de Imagens:** O fluxo de upload de imagens via MinIO foi desenhado como uma etapa não bloqueante. Caso o storage apresente instabilidade, o cadastro ou edição do veículo é concluído com sucesso e a interface informa que apenas a imagem falhou, preservando a operação principal.
-
-
 * **Enriquecimento Automático de Dados:** Utilização de clientes OpenFeign para buscar dados automaticamente em bases externas no momento do cadastro (como o preenchimento de endereços via CEP e validação/metadados de empresas via CNPJ).
-
-
 * **Tratamento Global de Erros:** Um `GlobalExceptionHandler` centraliza a interceptação de exceções, convertendo erros de domínio e validações em respostas HTTP padronizadas com mensagens claras e rastreabilidade via logs.
-
-
 
 ## 4. Domínios de Negócio e Funcionalidades
 
@@ -101,81 +55,39 @@ br.com.accenture.dealership_management
 Gerenciamento completo das unidades parceiras comerciais:
 
 * **Validação de CNPJ e Duplicidade:** O sistema impede o cadastro de concessionárias com CNPJs duplicados.
-
-
 * **Consulta Automática ViaCEP:** Integração para autocompletar endereços logísticos.
-
-
 * **Controle de Atividade (isActive):** Capacidade de ativar ou desativar o status operacional da concessionária.
-
-
 * **Proteção de Exclusão:** Regra de negócio que impede a exclusão de concessionárias que possuam veículos vinculados em seu estoque.
-
-
 
 ### 4.2. Veículos (Vehicles)
 
 Gerenciamento do inventário automotivo:
 
 * **Vinculação Obrigatória:** Todo veículo deve estar associado a uma concessionária válida e existente.
-
-
 * **Tipos de Combustível e Atributos:** Suporte a diferentes especificações técnicas (marca, modelo, ano de fabricação, cor externa, chassi validado, preço e tipo de combustível).
-
-
 * **Upload de Imagens:** Suporte a requisições `multipart/form-data` para associação de fotos ao registro do veículo.
-
-
 
 ## 5. Contratos de API (Endpoints)
 
 ### Concessionárias (`/api/v1/dealerships`)
 
 * `GET /api/v1/dealerships`: Retorna uma lista paginada de concessionárias.
-
-
 * `GET /api/v1/dealerships/{id}`: Retorna os detalhes de uma concessionária específica.
-
-
 * `POST /api/v1/dealerships`: Cria uma nova concessionária (com validação de CEP/CNPJ).
-
-
 * `PUT /api/v1/dealerships/{id}`: Atualiza os dados de uma concessionária existente.
-
-
 * `PATCH /api/v1/dealerships/{id}/status`: Altera o status de atividade (`isActive`).
-
-
 * `DELETE /api/v1/dealerships/{id}`: Exclui uma concessionária (validando se há veículos vinculados).
-
-
 * `GET /api/v1/dealerships/{id}/vehicles`: Lista os veículos associados a uma concessionária específica.
-
-
 
 ### Veículos (`/api/v1/vehicles`)
 
 * `GET /api/v1/vehicles`: Retorna uma lista paginada de todos os veículos.
-
-
 * `GET /api/v1/vehicles/{id}`: Retorna os detalhes de um veículo específico.
-
-
 * `POST /api/v1/vehicles`: Cria um novo veículo vinculado a uma concessionária.
-
-
 * `PUT /api/v1/vehicles/{id}`: Atualiza os dados de um veículo existente.
-
-
 * `PATCH /api/v1/vehicles/{id}/image`: Realiza o upload de uma imagem do veículo (`multipart/form-data`).
-
-
 * `DELETE /api/v1/vehicles/{id}`: Exclui um registro de veículo.
-
-
 * `GET /api/v1/vehicles/search`: Realiza busca filtrada e paginada por marca, cor ou ano de fabricação.
-
-
 
 ## 6. Suíte de Testes e Cobertura
 
@@ -184,14 +96,8 @@ O projeto conta com uma suíte de testes robusta e abrangente, cobrindo as diver
 No geral, o projeto atingiu 100% de cobertura de instruções (0 of 2.070 missed), 100% das linhas testadas (0 of 481 missed) e 100% das classes e métodos testados através de testes focados e isolados.
 
 * **Testes Unitários de Domínio e Serviços:** Mockam portas de saída, garantindo que a lógica de negócio (`DealershipServiceTest`, `VehicleServiceTest`, etc.) seja testada exaustivamente em todos os seus cenários (happy e unhappy paths).
-
-
 * **Testes de Integração e E2E de API (`E2EApiTest`):** Utilizam `@SpringBootTest` e `MockMvc` com banco H2 em memória para simular fluxos reais de requisições HTTP — validando controllers, persistência JPA no banco de dados e a integração global da arquitetura.
-
-
 * **Testes de Adapters e Configurações:** Verificam rigorosamente o comportamento de mappers, adaptadores de persistência, `GlobalExceptionHandler`, configurações (S3, CORS, etc.) e simulações do cliente MinIO e clients Feign.
-
-
 
 ## 7. Guia de Instalação e Execução (Runbook com Docker Compose)
 
@@ -200,8 +106,6 @@ Para rodar o ambiente completo utilizando containers isolados, utilize o Docker 
 1. **Configurar as variáveis de ambiente:**
 Na raiz do repositório, utilize o arquivo `.env.example` como base para criar o seu arquivo `.env` local preenchendo as credenciais desejadas:
 
-
-
 ```bash
 cp .env.example .env
 
@@ -209,8 +113,6 @@ cp .env.example .env
 
 2. **Subir a infraestrutura e o ambiente via Docker Compose:**
 Com o arquivo `.env` configurado, suba os serviços utilizando o profile completo:
-
-
 
 ```bash
 docker compose --profile full up -d
