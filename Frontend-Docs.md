@@ -20,22 +20,14 @@ O projeto foi construído utilizando Next.js 15 (App Router) sob uma abordagem m
 
 
 ## 2. Stack Tecnológica
-```
 | Camada | Tecnologia | Propósito |
-| --- | --- | --- |
-| **Framework** | Next.js 15 / React 19 | Renderização no lado do cliente/servidor e roteamento baseado em arquivos.
-|
-| **Estilização** | Tailwind CSS / Shadcn/UI | Design system moderno, responsivo e baseado em componentes acessíveis.
-|
-| **Gerenciamento de Estado** | TanStack Query (React Query) | Cache, paginação, sincronização, invalidação seletiva e mutações assíncronas de dados do servidor.
-|
-| **Validação** | Zod & React Hook Form | Validação rigorosa de esquemas no cliente, higienização de payloads e controle de performance em formulários.
-|
-| **Requisições HTTP** | Axios | Cliente HTTP com suporte a interceptors.
-|
-| **Testes E2E** | Playwright | Validação automatizada de fluxos críticos de ponta a ponta (Criação, ViaCEP e Exclusão).
-|
-```
+| :--- | :--- | :--- |
+| **Framework** | Next.js 15 / React 19 | Renderização no lado do cliente/servidor e roteamento baseado em arquivos. |
+| **Estilização** | Tailwind CSS / Shadcn/UI | Design system moderno, responsivo e baseado em componentes acessíveis. |
+| **Gerenciamento de Estado** | TanStack Query (React Query) | Cache, paginação, sincronização, invalidação seletiva e mutações assíncronas de dados do servidor. |
+| **Validação** | Zod & React Hook Form | Validação rigorosa de esquemas no cliente, higienização de payloads e controle de performance em formulários. |
+| **Requisições HTTP** | Axios | Cliente HTTP com suporte a interceptors. |
+| **Testes E2E** | Playwright | Validação automatizada de fluxos críticos de ponta a ponta (Criação, ViaCEP e Exclusão). |
 
 ## 3. Decisões Técnicas e UX
 
