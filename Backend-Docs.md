@@ -93,6 +93,9 @@ Gerenciamento do inventário automotivo:
 
 O projeto conta com uma suíte de testes robusta e abrangente, cobrindo as diversas camadas da aplicação, com a métrica de cobertura analisada pelo plugin JaCoCo:
 
+<img width="1680" height="1050" alt="Captura de tela de 2026-08-17 15-51-17" src="https://github.com/user-attachments/assets/faf12971-8b82-48ce-af97-4ec5d7df555a" />
+
+
 No geral, o projeto atingiu 100% de cobertura de instruções (0 of 2.070 missed), 100% das linhas testadas (0 of 481 missed) e 100% das classes e métodos testados através de testes focados e isolados.
 
 * **Testes Unitários de Domínio e Serviços:** Mockam portas de saída, garantindo que a lógica de negócio (`DealershipServiceTest`, `VehicleServiceTest`, etc.) seja testada exaustivamente em todos os seus cenários (happy e unhappy paths).
